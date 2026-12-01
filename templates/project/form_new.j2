@@ -1,0 +1,11 @@
+{% extends 'base.j2' %}
+
+{% block body %}
+
+    {% import 'macros/form.j2' as form_macros %}
+
+    <div class="section">
+        {{ form_macros.render_form(form) }}
+    </div>
+
+{% endblock %}

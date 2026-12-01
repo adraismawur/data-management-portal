@@ -30,9 +30,14 @@ class Document(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     form_type: Mapped[str] = mapped_column()
     content: Mapped[str] = mapped_column()
-    signed: Mapped[bool] = mapped_column()
-    version: Mapped[int] = mapped_column()
+    signed: Mapped[bool] = mapped_column(default=False)
+    version: Mapped[int] = mapped_column(default=1)
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"))
+
+    def __init__(self, form_type, content, project_id):
+        self.form_type = form_type
+        self.content = content
+        self.project_id = project_id
 
 
 projects_users_association = Table(
@@ -61,9 +66,9 @@ class Project(Base):
         primaryjoin="and_(Project.id == Document.project_id, Document.form_type=='PCF')",
     )
 
-    iaf: Mapped[List[Document] | None] = relationship(
+    arf: Mapped[List[Document] | None] = relationship(
         "Document",
-        primaryjoin="and_(Project.id == Document.project_id, Document.form_type=='IAF')",
+        primaryjoin="and_(Project.id == Document.project_id, Document.form_type=='ARF')",
     )
 
     def __init__(self, title: str, description: str):

@@ -1,0 +1,48 @@
+{% macro render_form(form) %}
+<form method="POST">
+    {{ render_subform(form) }}
+    <div class="container center">
+        <button type="submit" class="btn-large green">Submit</button>
+    </div>
+</form>
+{% endmacro %}
+
+{% macro render_subform(form) %}
+    <div class="container">
+        {% for field in form %}
+            <div class="row">
+                {% if field.type == 'FormField' %}
+                    <h5>{{ field.label.text }}</h5>
+                    {{ render_subform(field) }}
+                {% else %}
+                    {% if field.type == 'TextField' %}
+                        {{ render_text_area(field) }}
+                    {% elif field.type == 'TextAreaField' %}
+                        {{ render_text_area(field) }}
+                    {% elif field.type == 'SelectMultipleField' %}
+                        {{ render_select_multiple_field(field) }}
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% endmacro %}
+
+{% macro render_text_area(field) %}
+    <label for="{{field.id}}">{{ field.label.text }}</label>
+    <div class="input-field">
+        {{ field(class_="materialize-textarea") }}
+    </div>
+{% endmacro %}
+
+{% macro render_select_multiple_field(field) %}
+    <label for="{{field.id}}">{{ field.label.text }}</label>
+    {% for choice in field.choices %}
+        <p>
+            <label>
+                <input type="checkbox" name="{{field.name}}" class="filled-in" value="{{ choice }}"/>
+                <span>{{choice}}</span>
+            </label>
+        </p>
+    {% endfor %}
+{% endmacro %}

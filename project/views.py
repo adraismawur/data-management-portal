@@ -1,9 +1,11 @@
-from flask import redirect, render_template, request, url_for
+from flask import flash, json, redirect, render_template, request, url_for
 
 from flask_login import current_user
+from forms.arf import ArchivalRequestForm
+from forms.dmp import DataManagementPlanForm
 from sqlalchemy import Select, insert, select
 
-from models import User, db
+from models import Document, User, db
 
 from forms.project import ProjectForm
 from models import Project
@@ -26,7 +28,7 @@ def new():
 
         return redirect(url_for("project.view", project_id=project.id))
 
-    return render_template("project/new.html", form=form)
+    return render_template("project/new.j2", form=form)
 
 
 @bp_project.route("/view/<project_id>")
@@ -38,7 +40,7 @@ def view(project_id: int):
     if not project:
         return redirect(url_for("project.list"))
 
-    return render_template("project/view.html", project=project)
+    return render_template("project/view.j2", project=project)
 
 
 @bp_project.route("/list")
@@ -47,14 +49,43 @@ def list():
 
     projects = db.session.scalars(statement).all()
 
-    return render_template("project/list.html", projects=projects, asd=statement)
+    return render_template("project/list.j2", projects=projects, asd=statement)
 
 
-@bp_project.route("/form/new/<form_type>")
-def form_new(form_type: str):
-    return render_template("project/form_new.html")
+form_types = {
+    "DMP": DataManagementPlanForm,
+    "ARF": ArchivalRequestForm,
+}
 
 
-@bp_project.route("/form/view/<form_id>")
-def form_view(form_id: int):
-    return render_template("project/form_view.html")
+@bp_project.route("/<project_id>/form/new/<form_type>", methods=["GET", "POST"])
+def form_new(project_id: int, form_type: str):
+    if form_type not in form_types:
+        flash(f"Unknown form type: {form_type}", "error")
+        return redirect(url_for("project.view", project_id=project_id))
+
+    form = form_types[form_type](request.form)
+
+    if request.method == "POST":
+        content = json.dumps(form.data)
+
+        document = Document(form_type, content, project_id)
+
+        db.session.add(document)
+
+        db.session.commit()
+
+    return render_template("project/form_new.j2", form=form)
+
+
+@bp_project.route("/<project_id>/form/view/<form_id>")
+def form_view(project_id: int, form_id: int):
+    statement = select(Document).where(Document.id == form_id)
+
+    document = db.session.scalar(statement)
+
+    data = json.loads(document.content)
+
+    form = form_types[document.form_type](request.form, data=data)
+
+    return render_template("project/form_view.j2", form=form)

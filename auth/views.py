@@ -24,7 +24,7 @@ def test_login():
 
         if not user:
             flash("Login failed", "error")
-            return render_template("auth/test_login.html", form=form)
+            return render_template("auth/test_login.j2", form=form)
 
         login_user(user)
 
@@ -32,7 +32,7 @@ def test_login():
 
         return redirect(url_for("main.home"))
 
-    return render_template("auth/test_login.html", form=form)
+    return render_template("auth/test_login.j2", form=form)
 
 
 @bp_auth.route("/logout")

@@ -5,4 +5,4 @@ from board import bp_board
 
 @bp_board.route("/")
 def overview():
-    return render_template("board/overview.html")
+    return render_template("board/overview.j2")
