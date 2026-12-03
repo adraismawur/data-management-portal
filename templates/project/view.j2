@@ -5,7 +5,10 @@
         <br><br>
         <div class="row center">
             <h3>{{ project.title }}</h3>
-            <h5>{{ project.description }}</h5>
+            <h6>Description: {{ project.description }}</h6>
+            <h6>Type: {{ project.type_ }}</h6>
+            <h6>Funding agency: {{ project.funding_agency }}</h6>
+
         </div>
 
         <div class="row center">
@@ -33,8 +36,33 @@
         </div>
 
         <div class="row center">
-            <a href="{{ url_for('project.form_new', project_id=project.id, form_type='ARF') }}">
-                <button class="btn btn-large">Create Archival Request Form</button>
+            <h6>Archival requests</h6>
+
+            {% if project.archivals | length == 0 %}
+                No archival requests exist yet for this project
+            {% else %}
+                <table class="table">
+                    <thead>
+                        <td>Date created</td>
+                        <td>Status</td>
+                        <td></td>
+                    </thead>
+                    {% for archival in project.archivals %}
+                    <tr>
+                        <td>{{ archival.created_at }}</td>
+                        <td>{{ archival.status.value }}</td>
+                        <td><a href="{{url_for('archive.edit', archive_id=archival.id)}}">
+                            <button class="btn btn-small">edit</button>
+                        </a>
+                    </tr>
+                    {% endfor %}
+                </table>   
+            {% endif %}
+        </div>
+
+        <div class="row center">
+            <a href="{{ url_for('archive.new', project_id=project.id) }}">
+                <button class="btn btn-large">Create archival request</button>
             </a>
         </div>
 

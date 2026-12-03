@@ -20,7 +20,7 @@ class ProjectForm(Form):
             "Other",
         ],
     )
-    funding = SelectField(
+    funding_agency = SelectField(
         label="Funding Agency",
         choices=[
             "WUR",
@@ -40,3 +40,5 @@ class ProjectForm(Form):
         label="Publication(s)",
         description="References to publications using this data/code (if any). This also includes MSc thesis reports and otherwise unpublished chapters of PhD theses. Use DOI or URL.",
     )
+
+    submit = SubmitField("Create new project")

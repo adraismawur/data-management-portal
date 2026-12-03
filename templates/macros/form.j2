@@ -1,9 +1,6 @@
 {% macro render_form(form) %}
 <form method="POST">
     {{ render_subform(form) }}
-    <div class="container center">
-        <button type="submit" class="btn-large green">Submit</button>
-    </div>
 </form>
 {% endmacro %}
 
@@ -17,10 +14,18 @@
                 {% else %}
                     {% if field.type == 'TextField' %}
                         {{ render_text_area(field) }}
+                    {% elif field.type == 'StringField' %}
+                        {{ render_text_area(field) }}
                     {% elif field.type == 'TextAreaField' %}
                         {{ render_text_area(field) }}
+                    {% elif field.type == 'RadioField' %}
+                        {{ render_radio_field(field) }}
+                    {% elif field.type == 'SelectField' %}
+                        {{ render_select_field(field) }}
                     {% elif field.type == 'SelectMultipleField' %}
                         {{ render_select_multiple_field(field) }}
+                    {% elif field.type == 'SubmitField' %}
+                        {{ render_submit_field(field) }}
                     {% endif %}
                 {% endif %}
             </div>
@@ -40,9 +45,40 @@
     {% for choice in field.choices %}
         <p>
             <label>
-                <input type="checkbox" name="{{field.name}}" class="filled-in" value="{{ choice }}"/>
+                <input type="checkbox" for="{{field.name}}" class="filled-in" value="{{ choice }}"/>
                 <span>{{choice}}</span>
             </label>
         </p>
     {% endfor %}
 {% endmacro %}
+
+{% macro render_submit_field(field) %}
+    <div class="container center">
+        <button type="submit" class="btn-large green">{{field.label.text}}</button>
+    </div>
+{% endmacro %}
+
+{% macro render_select_field(field) %}
+    <label for="{{field.name}}">{{field.label}}</label> 
+    <div class="input-field">
+        <select class="browser-default" name="{{field.name}}">
+            <option value="" disabled selected>Select an option</option>
+            {% for choice in field.choices %}
+                <option value="{{choice}}">{{choice}}</option>
+            {% endfor %}
+        </select>
+    </div>
+{% endmacro %}
+
+{% macro render_radio_field(field) %}
+    {{ field.label }}
+    {% for choice in field.choices %}
+        <p>
+            <label>
+                <input value="{{choice}}" name="{{field.name}}" type="radio" {{ 'checked' if loop.first else ''}} />
+                <span>{{choice}}</span>
+            </label>
+        </p>
+    {% endfor %}
+{% endmacro %}
+

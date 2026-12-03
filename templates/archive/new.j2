@@ -1,0 +1,19 @@
+{% extends 'base.j2' %}
+
+{% import 'macros/form.j2' as form_macros %}
+
+{% block body %}
+
+<div class="section">
+    <div class="container">
+        <div class="row center">
+            <h3>Create a new archival request</h3>
+        </div>
+
+        <div class="row">
+            {{ form_macros.render_form(form) }}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

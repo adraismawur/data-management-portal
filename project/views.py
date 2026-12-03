@@ -1,7 +1,7 @@
 from flask import flash, json, redirect, render_template, request, url_for
 
 from flask_login import current_user
-from forms.arf import ArchivalRequestForm
+from forms.archive import ArchivalRequestForm
 from forms.dmp import DataManagementPlanForm
 from sqlalchemy import Select, insert, select
 

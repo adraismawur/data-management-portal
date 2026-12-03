@@ -1,0 +1,17 @@
+{% extends 'base.j2' %}
+
+{% import 'macros/form.j2' as form_macros %}
+
+{% block body %}
+
+<div class="section">
+    <div class="container">
+        <div class="row center">
+            <h5>Editing archive request for project "{{ archive.project.title }}"</h5>
+            <h6>Created at {{ archive.created_at }}</h6>
+            <h6>Last update {{ archive.updated_at }}</h6>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

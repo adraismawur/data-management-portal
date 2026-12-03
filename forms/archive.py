@@ -5,6 +5,7 @@ from wtforms import (
     SelectField,
     SelectMultipleField,
     StringField,
+    SubmitField,
     TextAreaField,
 )
 
@@ -28,6 +29,10 @@ class ArchivalRequestForm(Form):
         ],
     )
 
+    submit = SubmitField("Next")
+
+
+class ArchivalDataTypeForm(Form):
     data_types = SelectMultipleField(
         description="Select all types and/or formats of data associated with the project.",
         choices=[
@@ -44,4 +49,5 @@ class ArchivalRequestForm(Form):
             "Annotated matabolomics data",
             "Other",
         ],
+        submit=SubmitField("Next"),
     )

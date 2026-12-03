@@ -7,6 +7,7 @@ from main import bp_main
 from project import bp_project
 from board import bp_board
 from auth import bp_auth
+from archive import bp_archive
 
 from models import User, db
 
@@ -16,6 +17,7 @@ def register_blueprints(app: Flask) -> Flask:
     app.register_blueprint(bp_project)
     app.register_blueprint(bp_board)
     app.register_blueprint(bp_auth)
+    app.register_blueprint(bp_archive)
 
     return app
 

@@ -1,8 +1,16 @@
 from datetime import datetime
+from enum import Enum
 from typing import List
 
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import Column, ForeignKey, Table, create_engine
+from sqlalchemy import (
+    Column,
+    Constraint,
+    ForeignKey,
+    Table,
+    UniqueConstraint,
+    create_engine,
+)
 from sqlalchemy.orm import (
     Mapped,
     foreign,
@@ -54,7 +62,11 @@ class Project(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     title: Mapped[str] = mapped_column(unique=True)
     description: Mapped[str] = mapped_column()
+    type_: Mapped[str] = mapped_column(name="type")
+    funding_agency: Mapped[str] = mapped_column()
+
     users: Mapped[List[User]] = relationship(secondary=projects_users_association)
+    archivals: Mapped[List[Archival]] = relationship(back_populates="project")
 
     dmp: Mapped[Document | None] = relationship(
         "Document",
@@ -66,24 +78,33 @@ class Project(Base):
         primaryjoin="and_(Project.id == Document.project_id, Document.form_type=='PCF')",
     )
 
-    arf: Mapped[List[Document] | None] = relationship(
-        "Document",
-        primaryjoin="and_(Project.id == Document.project_id, Document.form_type=='ARF')",
-    )
-
-    def __init__(self, title: str, description: str):
+    def __init__(
+        self, title: str, description: str, project_type: str, funding_agency: str
+    ):
         self.title = title
         self.description = description
+        self.type_ = project_type
+        self.funding_agency = funding_agency
 
     @staticmethod
     def from_form(form) -> Project:
-        if "title" not in form:
-            return None
+        required_fields = ["title", "description", "project_type", "funding_agency"]
 
-        if "description" not in form:
-            return None
+        missing_fields = filter(
+            lambda required_field: required_field not in form, required_fields
+        )
 
-        return Project(form.title.data, form.description.data)
+        if any(missing_fields):
+            raise KeyError(
+                f"Required field not found on project form: {missing_fields}"
+            )
+
+        return Project(
+            form.title.data,
+            form.description.data,
+            form.project_type.data,
+            form.funding_agency.data,
+        )
 
 
 class User(Base):
@@ -114,20 +135,43 @@ class TestLogin(Base):
     user_name: Mapped[str] = mapped_column()
 
 
+class ArchivalStatus(Enum):
+    INCOMPLETE = "incomplete"
+    SUBMITTED = "submitted"
+    UNDER_REVIEW = "under review"
+    IN_PROGRESS = "in progress"
+    FINISHED = "finished"
+
+
 class Archival(Base):
     __tablename__ = "archivals"
 
-    id: Mapped[int] = mapped_column(
-        primary_key=True,
-    )
-    status: Mapped[str] = mapped_column()
+    id: Mapped[int] = mapped_column(index=True, primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"))
+    status: Mapped[ArchivalStatus] = mapped_column()
     created_at: Mapped[datetime] = mapped_column()
     updated_at: Mapped[datetime] = mapped_column()
-    completed_at: Mapped[datetime] = mapped_column()
+    completed_at: Mapped[datetime] = mapped_column(nullable=True)
 
-    def __init__(self):
-        self.status = "created"
+    project: Mapped[Project] = relationship(back_populates="archivals")
+
+    def __init__(self, project_id: int):
+        self.project_id = project_id
+        self.status = ArchivalStatus.INCOMPLETE
         self.created_at = datetime.now()
+        self.updated_at = datetime.now()
+
+
+class ArchivalLocation(Base):
+    __tablename__ = "archival_locations"
+
+    id: Mapped[int] = mapped_column(index=True, primary_key=True, autoincrement=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("archival.id"))
+    type_: Mapped[str] = mapped_column(name="type")
+
+    project_location_constraint: UniqueConstraint = UniqueConstraint(
+        "project_id", "type"
+    )
 
 
 db = SQLAlchemy(model_class=Base)

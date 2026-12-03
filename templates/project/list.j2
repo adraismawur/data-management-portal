@@ -2,31 +2,36 @@
 
 {% block body %}
     <div class="section container">
-        <table class="table">
-            <thead>
-                <td>Title</td>
-                <td>Description</td>
-                <td>DMP</td>
-                <td>PCF</td>
-                <td># ARF</td>
-                <td></td>
-            </thead>
-            {% for project in projects %}
-                <tr>
-                    <td>{{ project.title }}</td>
-                    <td>{{ project.description }}</td>
-                    {% set dmp_text = 'Signed' if project.dmp.signed else 'Unsigned' if project.dmp else 'None'%}
-                    {% set pcf_text = 'Signed' if project.pcf.signed else 'Unsigned' if project.pcf else 'None'%}
-                    <td>{{ dmp_text }}</td>
-                    <td>{{ pcf_text }}</td>
-                    <td>{{ len(project.arf) if project.arf else 0 }}</td>
-                    <td>
-                        <a href="{{url_for('project.view', project_id=project.id)}}">
-                            <button class="btn">View</button>
-                        </a>
-                    </td>
-                </tr>
-            {% endfor %}
-        </table>
+        <div class="row">
+            <table class="table">
+                <thead>
+                    <td>Title</td>
+                    <td>Description</td>
+                    <td>DMP</td>
+                    <td>PCF</td>
+                    <td># archivals</td>
+                    <td></td>
+                </thead>
+                {% for project in projects %}
+                    <tr>
+                        <td>{{ project.title }}</td>
+                        <td>{{ project.description }}</td>
+                        {% set dmp_text = 'Signed' if project.dmp.signed else 'Unsigned' if project.dmp else 'None'%}
+                        {% set pcf_text = 'Signed' if project.pcf.signed else 'Unsigned' if project.pcf else 'None'%}
+                        <td>{{ dmp_text }}</td>
+                        <td>{{ pcf_text }}</td>
+                        <td>{{ project.archivals | length if project.archivals else 0 }}</td>
+                        <td>
+                            <a href="{{url_for('project.view', project_id=project.id)}}">
+                                <button class="btn">View</button>
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <div class="row center">
+            <a href="{{ url_for('project.new') }}"><button class="btn-large waves-effect waves-light green">Create a new project</button></a>
+        </div>
     </div>
 {% endblock %}

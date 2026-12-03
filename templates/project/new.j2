@@ -1,5 +1,7 @@
 {% extends 'base.j2' %}
 
+{% import 'macros/form.j2' as form_macros %}
+
 {% block body %}
     <div class="container">
         <br><br>
@@ -9,20 +11,7 @@
             </h3>
         </div>
         
-        <form method="POST">
-            <div class="input-field">
-                {{ form.title }}
-                {{ form.title.label }}
-            </div>
-
-            <div class="input-field">
-                {{ form.description }}
-                {{ form.description.label }}
-            </div>
-
-            <button type="submit" class="btn-large green">Create new project</button>
-
-        </form>
+        {{ form_macros.render_form(form) }}
         
     </div>
 {% endblock %}
