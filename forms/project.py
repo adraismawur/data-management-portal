@@ -7,18 +7,15 @@ from wtforms import (
     TextAreaField,
 )
 
+from models import PROJECT_TYPE
+
 
 class ProjectForm(Form):
     title = StringField()
     description = StringField()
     project_type = RadioField(
         label="Project type",
-        choices=[
-            "PhD thesis chapter",
-            "MSc thesis",
-            "Journal Article",
-            "Other",
-        ],
+        choices=[t.value for t in PROJECT_TYPE],
     )
     funding_agency = SelectField(
         label="Funding Agency",

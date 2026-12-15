@@ -5,7 +5,6 @@ from typing import List
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import (
     Column,
-    Constraint,
     ForeignKey,
     Table,
     UniqueConstraint,
@@ -13,9 +12,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import (
     Mapped,
-    foreign,
     relationship,
-    remote,
     scoped_session,
     sessionmaker,
     mapped_column,
@@ -56,13 +53,27 @@ projects_users_association = Table(
 )
 
 
+class PROJECT_TYPE(Enum):
+    PHD_CHAPTER = "PhD thesis chapter"
+    MSC_THESIS = "MSc thesis"
+    ARTICLE = "Journal Article"
+    OTHER = "Other"
+
+
+class PROJECT_STATE(Enum):
+    PENDING = "Pending"
+    WAITING_FOR_SIGNATURE = "Waiting for signature"
+    MOVING_DATA = "Moving data"
+    DONE = "Done"
+
+
 class Project(Base):
     __tablename__ = "projects"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     title: Mapped[str] = mapped_column(unique=True)
     description: Mapped[str] = mapped_column()
-    type_: Mapped[str] = mapped_column(name="type")
+    type_: Mapped[PROJECT_TYPE] = mapped_column(name="type")
     funding_agency: Mapped[str] = mapped_column()
 
     users: Mapped[List[User]] = relationship(secondary=projects_users_association)
@@ -166,7 +177,7 @@ class ArchivalLocation(Base):
     __tablename__ = "archival_locations"
 
     id: Mapped[int] = mapped_column(index=True, primary_key=True, autoincrement=True)
-    project_id: Mapped[int] = mapped_column(ForeignKey("archival.id"))
+    project_id: Mapped[int] = mapped_column(ForeignKey("archivals.id"))
     type_: Mapped[str] = mapped_column(name="type")
 
     project_location_constraint: UniqueConstraint = UniqueConstraint(

@@ -2,4 +2,52 @@
 
 {% block body %}
 
+<div class="section">
+    <div class="container">
+        <div class="row">
+            <h4>Project board</h4>
+        </div>
+        <div class="row">
+            <table>
+                <thead>
+                    <td>Project</td>
+                    <td>Pending</td>
+                    <td>Waiting for signature</td>
+                    <td>Moving data</td>
+                    <td>Done</td>
+                </thead>
+                {% for project in projects%}
+                    <tr class="{{ loop.cycle('blue lighten-5', 'blue lighten-4') }}">
+                        <td>
+                            <h6>{{project.title or "no title"}}</h6>
+                            <small>{{project.type_.value}}</small>
+                            <small>{{project.principal_researcher}}</small>
+                        </td>
+                        <td>
+                            {% if project.dmp == None %}
+                                <button class="btn blue">DMP</button>
+                            {% endif %}
+                            {% if project.pcf == None %}
+                                <button class="btn blue">PCF</button>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if project.dmp and not project.dmp.signed %}
+                                <button class="btn blue">DMP</button>
+                            {% endif %}
+                            {% if project.pcf and not project.pcf.signed %}
+                                <button class="btn blue">PCF</button>
+                            {% endif %}
+                        </td>
+                        <td>
+                        </td>
+                        <td>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</div>
+
 {% endblock %}

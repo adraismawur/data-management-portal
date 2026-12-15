@@ -5,7 +5,7 @@ from forms.archive import ArchivalRequestForm
 from forms.dmp import DataManagementPlanForm
 from sqlalchemy import Select, insert, select
 
-from models import Document, User, db
+from models import PROJECT_TYPE, Document, User, db
 
 from forms.project import ProjectForm
 from models import Project
@@ -17,6 +17,9 @@ def new():
     form = ProjectForm(request.form)
 
     if request.method == "POST":
+        form.project_type.data = [
+            t for t in PROJECT_TYPE if t.value == form.project_type.data
+        ][0]
 
         project = Project.from_form(form)
 
@@ -49,7 +52,7 @@ def list():
 
     projects = db.session.scalars(statement).all()
 
-    return render_template("project/list.j2", projects=projects, asd=statement)
+    return render_template("project/list.j2", projects=projects)
 
 
 form_types = {
