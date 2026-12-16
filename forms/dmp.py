@@ -1,4 +1,4 @@
-from wtforms import Form, FormField, RadioField, StringField, TextAreaField
+from wtforms import Form, FormField, RadioField, StringField, SubmitField, TextAreaField
 
 
 class DataManagementCollectionSubform(Form):
@@ -72,3 +72,4 @@ class DataManagementPlanForm(Form):
     ethical_legal = FormField(
         DataManagementEthicalLegalSubform, label="Ethical and legal compliance"
     )
+    submit = SubmitField("Create Data Management Plan")

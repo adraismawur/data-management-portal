@@ -35,7 +35,8 @@ class Document(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     form_type: Mapped[str] = mapped_column()
     content: Mapped[str] = mapped_column()
-    signed: Mapped[bool] = mapped_column(default=False)
+    signed_data_steward: Mapped[bool] = mapped_column(default=False)
+    signed_author: Mapped[bool] = mapped_column(default=False)
     version: Mapped[int] = mapped_column(default=1)
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"))
 
@@ -77,7 +78,7 @@ class Project(Base):
     funding_agency: Mapped[str] = mapped_column()
 
     users: Mapped[List[User]] = relationship(secondary=projects_users_association)
-    archivals: Mapped[List[Archival]] = relationship(back_populates="project")
+    archives: Mapped[List[Archive]] = relationship(back_populates="project")
 
     dmp: Mapped[Document | None] = relationship(
         "Document",
@@ -146,43 +147,107 @@ class TestLogin(Base):
     user_name: Mapped[str] = mapped_column()
 
 
-class ArchivalStatus(Enum):
-    INCOMPLETE = "incomplete"
-    SUBMITTED = "submitted"
-    UNDER_REVIEW = "under review"
-    IN_PROGRESS = "in progress"
-    FINISHED = "finished"
-
-
-class Archival(Base):
-    __tablename__ = "archivals"
+class Archive(Base):
+    __tablename__ = "archives"
 
     id: Mapped[int] = mapped_column(index=True, primary_key=True)
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"))
-    status: Mapped[ArchivalStatus] = mapped_column()
     created_at: Mapped[datetime] = mapped_column()
     updated_at: Mapped[datetime] = mapped_column()
     completed_at: Mapped[datetime] = mapped_column(nullable=True)
 
-    project: Mapped[Project] = relationship(back_populates="archivals")
+    project: Mapped[Project] = relationship(back_populates="archives")
+
+    locations: Mapped[List[ArchiveLocation]] = relationship(back_populates="archive")
 
     def __init__(self, project_id: int):
         self.project_id = project_id
-        self.status = ArchivalStatus.INCOMPLETE
+        self.created_at = datetime.now()
+        self.updated_at = datetime.now()
+
+    def get_inferred_state(self):
+        inferred_state_order = {
+            ArchiveLocationState.FAILED: 0,
+            ArchiveLocationState.INCOMPLETE: 1,
+            ArchiveLocationState.SUBMITTED: 2,
+            ArchiveLocationState.UNDER_REVIEW: 3,
+            ArchiveLocationState.PENDING: 4,
+            ArchiveLocationState.IN_PROGRESS: 5,
+            ArchiveLocationState.FINISHED: 6,
+        }
+
+        inferred_state = ArchiveLocationState.FINISHED
+
+        for location in self.locations:
+            state_order = inferred_state_order[location.state]
+
+            if state_order < inferred_state_order[inferred_state]:
+                inferred_state = location.state
+
+        return inferred_state
+
+    def is_state(self, archive_location_state):
+        return self.get_inferred_state() == archive_location_state
+
+    def get_location_list(self):
+        return ", ".join([location.type_.value for location in self.locations])
+
+
+class ArchiveLocationType(Enum):
+    SERVER_STORAGE = "WUR server storage"
+    EXTERNAL_HDD = "External Hard Drive"
+    GITLAB = "GitLab"
+    GITHUB = "GitHub"
+    DATA_DRYAD = "Data Dryad"
+    NCBI = "NCBI"
+    ENA = "ENA"
+    DANS = "DANS"
+    EVERNOTE = "Evernote"
+    ZENODO = "Zenodo"
+    OTHER = "Other"
+
+
+class ArchiveLocationState(Enum):
+    FAILED = "Failed"
+    INCOMPLETE = "Incomplete"
+    SUBMITTED = "Submitted"
+    UNDER_REVIEW = "Under review"
+    PENDING = "Pending"
+    IN_PROGRESS = "In progress"
+    FINISHED = "Finished"
+
+
+class ArchiveLocation(Base):
+    __tablename__ = "archive_locations"
+
+    id: Mapped[int] = mapped_column(index=True, primary_key=True, autoincrement=True)
+    archive_id: Mapped[int] = mapped_column(ForeignKey("archives.id"))
+    type_: Mapped[ArchiveLocationType] = mapped_column(name="type")
+    state: Mapped[ArchiveLocationState] = mapped_column()
+
+    created_at: Mapped[datetime] = mapped_column()
+    updated_at: Mapped[datetime] = mapped_column()
+    completed_at: Mapped[datetime] = mapped_column(nullable=True)
+
+    archive: Mapped[Archive] = relationship(back_populates="locations")
+
+    paths: Mapped[List[ArchivePath]] = relationship()
+
+    def __init__(self, archive_id: int, location_type: ArchiveLocationType):
+        self.archive_id = archive_id
+        self.type_ = location_type
+        self.state = ArchiveLocationState.INCOMPLETE
         self.created_at = datetime.now()
         self.updated_at = datetime.now()
 
 
-class ArchivalLocation(Base):
-    __tablename__ = "archival_locations"
+class ArchivePath(Base):
+    __tablename__ = "archive_paths"
 
     id: Mapped[int] = mapped_column(index=True, primary_key=True, autoincrement=True)
-    project_id: Mapped[int] = mapped_column(ForeignKey("archivals.id"))
-    type_: Mapped[str] = mapped_column(name="type")
+    path: Mapped[str] = mapped_column()
 
-    project_location_constraint: UniqueConstraint = UniqueConstraint(
-        "project_id", "type"
-    )
+    location_id: Mapped[int] = mapped_column(ForeignKey("archive_locations.id"))
 
 
 db = SQLAlchemy(model_class=Base)

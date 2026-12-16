@@ -1,0 +1,15 @@
+.btn-wide {
+    width: 100%;
+    text-overflow: clip;
+    text-wrap-mode: nowrap;
+}
+
+.card-fit-content {
+    width: fit-content;
+}
+
+.container-wide {
+    width: 98%;
+    margin-left: auto;
+    margin-right: auto;
+}

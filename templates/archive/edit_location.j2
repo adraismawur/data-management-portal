@@ -1,0 +1,19 @@
+{% extends 'base.j2'%}
+
+{% import 'macros/form.j2' as form_macros %}
+
+{% block body %}
+<div class="section">
+    <div class="container">
+        <div class="row">
+            <h4>Editing location information for {{ location.type_.value }}</h4>
+        </div>
+        {{ form_macros.render_form(form) }}
+        <div class="row center">
+            <a href="{{ url_for('archive.view', archive_id=location.archive.id) }}">
+                <button class="btn btn-large blue">Back</button>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,38 +1,23 @@
 from wtforms import (
     Form,
-    FormField,
-    RadioField,
-    SelectField,
     SelectMultipleField,
-    StringField,
     SubmitField,
-    TextAreaField,
 )
 
+from models import ArchiveLocationType
 
-class ArchivalRequestForm(Form):
+
+class ArchiveRequestForm(Form):
+
+    submit = SubmitField("Next")
     storage_locations = SelectMultipleField(
         label="Data storage location(s)",
         description="Select all applicable options",
-        choices=[
-            "WUR server storage",
-            "External Hard Drive",
-            "GitLab",
-            "GitHub",
-            "Data Dryad",
-            "NCBI",
-            "ENA",
-            "DANS",
-            "Evernote",
-            "Zenodo",
-            "Other",
-        ],
+        choices=list(ArchiveLocationType),
     )
 
-    submit = SubmitField("Next")
 
-
-class ArchivalDataTypeForm(Form):
+class ArchiveDataTypeForm(Form):
     data_types = SelectMultipleField(
         description="Select all types and/or formats of data associated with the project.",
         choices=[

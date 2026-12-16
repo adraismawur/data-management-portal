@@ -6,13 +6,16 @@ from wtforms import (
     SubmitField,
     TextAreaField,
 )
+from wtforms.validators import (
+    InputRequired
+)
 
 from models import PROJECT_TYPE
 
 
 class ProjectForm(Form):
-    title = StringField()
-    description = StringField()
+    title = StringField(validators=[InputRequired()])
+    description = StringField(validators=[InputRequired()])
     project_type = RadioField(
         label="Project type",
         choices=[t.value for t in PROJECT_TYPE],
@@ -28,10 +31,11 @@ class ProjectForm(Form):
             "Other",
         ],
     )
-    principal_researcher = StringField()
+    principal_researcher = StringField(validators=[InputRequired()])
     project_leaders = TextAreaField(
         label="Project leader(s)",
         description="A list of people responsible for the project with affiliation, one per line.",
+        validators=[InputRequired()],
     )
     publications = TextAreaField(
         label="Publication(s)",

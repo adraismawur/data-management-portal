@@ -24,6 +24,8 @@
                         {{ render_select_field(field) }}
                     {% elif field.type == 'SelectMultipleField' %}
                         {{ render_select_multiple_field(field) }}
+                    {% elif field.type == 'Label' %}
+                        <p>{{ field.text }}</p>
                     {% elif field.type == 'SubmitField' %}
                         {{ render_submit_field(field) }}
                     {% endif %}
@@ -43,12 +45,12 @@
 {% macro render_select_multiple_field(field) %}
     <label for="{{field.id}}">{{ field.label.text }}</label>
     {% for choice in field.choices %}
-        <p>
-            <label>
-                <input type="checkbox" for="{{field.name}}" class="filled-in" value="{{ choice }}"/>
-                <span>{{choice}}</span>
-            </label>
-        </p>
+    <p>
+        <label>
+            <input type="checkbox" name="{{field.name}}" class="filled-in" value="{{ choice.name }}"/>
+            <span>{{choice.value}}</span>
+        </label>
+    </p>
     {% endfor %}
 {% endmacro %}
 

@@ -1,7 +1,7 @@
 from flask import flash, json, redirect, render_template, request, url_for
 
 from flask_login import current_user
-from forms.archive import ArchivalRequestForm
+from forms.archive import ArchiveRequestForm
 from forms.dmp import DataManagementPlanForm
 from sqlalchemy import Select, insert, select
 
@@ -57,7 +57,7 @@ def list():
 
 form_types = {
     "DMP": DataManagementPlanForm,
-    "ARF": ArchivalRequestForm,
+    "ARF": ArchiveRequestForm,
 }
 
 
@@ -77,6 +77,8 @@ def form_new(project_id: int, form_type: str):
         db.session.add(document)
 
         db.session.commit()
+
+        return redirect(url_for("project.view", project_id=project_id))
 
     return render_template("project/form_new.j2", form=form)
 

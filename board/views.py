@@ -1,7 +1,7 @@
 from flask import render_template
 from flask_login import current_user
 
-from models import PROJECT_TYPE, User, db
+from models import PROJECT_TYPE, ArchiveLocationState, User, db
 from sqlalchemy import Select, select
 
 from board import bp_board
@@ -14,4 +14,6 @@ def overview():
 
     projects = db.session.scalars(statement).all()
 
-    return render_template("board/overview.j2", projects=projects)
+    return render_template(
+        "board/overview.j2", projects=projects, state_enum=ArchiveLocationState
+    )

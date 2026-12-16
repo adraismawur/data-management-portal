@@ -1,0 +1,30 @@
+{% macro render_dmp_card(project) %}
+    {% set redirect_url = url_for('project.form_view', project_id=project.id, form_type='DMP', form_id=project.dmp.id) if project.dmp else url_for('project.form_new', project_id=project.id, form_type='DMP') %}
+    <div class="row card-panel">
+        <div class="col s6">
+            <h6>DMP</h6>
+            <small>{{ "not" if not project.dmp.signed_data_steward }} signed by data steward</small><br>
+            <small>{{ "not" if not project.pcf.signed_author }} signed by author</small>
+        </div>
+        <div class="col s6">
+            <a href="{{ redirect_url }}">
+                <button class="btn btn-wide blue">{{ 'View' if project.dmp else 'Create' }}</button>
+            </a>
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro render_pcf_card(project) %}
+    <div class="row card-panel">
+        <div class="col s6">
+            <h6>PCF</h6>
+            <small>{{ "not" if not project.pcf.signed_data_steward }} signed by data steward</small>
+            <small>{{ "not" if not project.pcf.signed_author }} signed by author</small>
+        </div>
+        <div class="col s6">
+            <a href="{{ url_for('project.form_view', project_id=project.id, form_type='PCF', form_id=project.pcf.id) }}">
+                <button class="btn btn-wide blue">View</button>
+            </a>
+        </div>
+    </div>
+{% endmacro %}

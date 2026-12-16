@@ -1,20 +1,25 @@
 {% extends 'base.j2' %}
 
+{% import 'macros/board.j2' as board_macros %}
+
 {% block body %}
 
 <div class="section">
-    <div class="container">
+    <div class="container-wide">
         <div class="row">
             <h4>Project board</h4>
         </div>
         <div class="row">
-            <table>
+            <table class="responsive-table">
                 <thead>
-                    <td>Project</td>
-                    <td>Pending</td>
-                    <td>Waiting for signature</td>
-                    <td>Moving data</td>
-                    <td>Done</td>
+                    <tr>
+                        <th class="center">Project</th>
+                        <th class="center">Pending</th>
+                        <th class="center">Under review</th>
+                        <th class="center">Waiting for signature</th>
+                        <th class="center">Moving data</th>
+                        <th class="center">Done</th>
+                    </tr>
                 </thead>
                 {% for project in projects%}
                     <tr class="{{ loop.cycle('blue lighten-5', 'blue lighten-4') }}">
@@ -24,19 +29,71 @@
                             <small>{{project.principal_researcher}}</small>
                         </td>
                         <td>
-                            {% if project.dmp == None %}
-                                <button class="btn blue">DMP</button>
-                            {% endif %}
-                            {% if project.pcf == None %}
-                                <button class="btn blue">PCF</button>
-                            {% endif %}
+                            {% for archive in project.archives if archive.is_state(state_enum.INCOMPLETE) or archive.is_state(state_enum.SUBMITTED) %}
+                                <div class="card-panel card-fit-content">
+                                    <p>Archival request {{ loop.index }}</p>
+                                    <div class="card-panel card-fit-content">
+                                        <div class="row">
+                                            Locations:
+                                        </div>
+                                        {% for location in archive.locations %}
+                                        <div class="row">
+                                            <div class="col s8">
+                                                <a href="{{ url_for('archive.edit_location', location_id=location.id) }}">
+                                                    <button class="btn btn-small btn-wide">{{ location.type_.value }}</button>
+                                                </a>
+                                            </div>
+                                            <div class="col s4">
+                                                {{ location.state.value }}
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endfor %}
                         </td>
                         <td>
-                            {% if project.dmp and not project.dmp.signed %}
-                                <button class="btn blue">DMP</button>
+                            {% if project.dmp and not project.dmp.signed_data_steward %}
+                                <div class="row center">
+                                    {{ board_macros.render_dmp_card(project) }}
+                                </div>
                             {% endif %}
-                            {% if project.pcf and not project.pcf.signed %}
-                                <button class="btn blue">PCF</button>
+                            {% if project.pcf and not project.pcf.signed_data_steward %}
+                                <div class="row center">
+                                    {{ board_macros.render_pcf_card(project) }}
+                                </div>
+                            {% endif %}
+                            {% for archive in project.archives if archive.is_state(state_enum.UNDER_REVIEW) %}
+                                <div class="card-panel card-fit-content">
+                                    <p>Archival request {{ loop.index }}</p>
+                                    <div class="card-panel card-fit-content">
+                                        <div class="row">
+                                            Locations:
+                                        </div>
+                                        {% for location in archive.locations %}
+                                        <div class="row">
+                                            <div class="col s8">
+                                                <button class="btn btn-small btn-wide">{{ location.type_.value }}</button>
+                                            </div>
+                                            <div class="col s4">
+                                                {{ location.state.value }}
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% if project.dmp and (project.dmp.signed and not project.pcf.signed_data_steward) %}
+                                <div class="row center">
+                                    {{ board_macros.render_dmp_card(project) }}
+                                </div>
+                            {% endif %}
+                            {% if project.pcf and (project.pcf.signed and not project.pcf.signed_data_steward) %}
+                                <div class="row center">
+                                    {{ board_macros.render_pcf_card(project) }}
+                                </div>
                             {% endif %}
                         </td>
                         <td>

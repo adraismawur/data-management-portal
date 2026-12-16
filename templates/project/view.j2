@@ -6,7 +6,7 @@
         <div class="row center">
             <h3>{{ project.title }}</h3>
             <h6>Description: {{ project.description }}</h6>
-            <h6>Type: {{ project.type_ }}</h6>
+            <h6>Type: {{ project.type_.value }}</h6>
             <h6>Funding agency: {{ project.funding_agency }}</h6>
 
         </div>
@@ -38,21 +38,25 @@
         <div class="row center">
             <h6>Archival requests</h6>
 
-            {% if project.archivals | length == 0 %}
+            {% if project.archives | length == 0 %}
                 No archival requests exist yet for this project
             {% else %}
                 <table class="table">
                     <thead>
-                        <td>Date created</td>
-                        <td>Status</td>
-                        <td></td>
+                        <tr>
+                            <th>Date created</th>
+                            <th>Locations</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
                     </thead>
-                    {% for archival in project.archivals %}
+                    {% for archive in project.archives %}
                     <tr>
-                        <td>{{ archival.created_at }}</td>
-                        <td>{{ archival.status.value }}</td>
-                        <td><a href="{{url_for('archive.edit', archive_id=archival.id)}}">
-                            <button class="btn btn-small">edit</button>
+                        <td>{{ archive.created_at }}</td>
+                        <td>{{ archive.get_location_list() }}</td>
+                        <td>{{ archive.get_inferred_state().value }}</td>
+                        <td><a href="{{url_for('archive.view', archive_id=archive.id)}}">
+                            <button class="btn btn-small">view</button>
                         </a>
                     </tr>
                     {% endfor %}
